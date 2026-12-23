@@ -88,36 +88,39 @@ export const defaultContent: SiteContent = {
     { place: "3rd Place", event: "Google Developer Group Hackathon" },
     { place: "Top 3", event: "GITA Innovations Hackathon" },
   ],
-  projects: [
-    {
-      name: "OpenStreetMap 3D Exporter",
-      description:
-        "Fetches geographic data from OpenStreetMap and generates a 3D map with Three.js — exportable as a GLTF file.",
-      tech: ["React", "Node.js", "Three.js"],
-      source: "manual",
-    },
-    {
-      name: "KIU Drop",
-      description:
-        "Student-to-student rental and lending platform for campus items, with temporary chat via Socket.IO.",
-      tech: ["React", "Supabase", "Stripe", "Socket.IO"],
-      source: "manual",
-    },
-    {
-      name: "What? Where? When?",
-      description:
-        "Intellectual game based on the classic TV show, with real-time chat, room customization and multiplayer features.",
-      tech: ["React", "Node.js", "Cheerio", "Socket.IO"],
-      source: "manual",
-    },
-    {
-      name: "Multiplayer Card Game",
-      description:
-        "Real-time multiplayer “Bura” with rooms, turn-based game state sync and custom room management.",
-      tech: ["React", "Node.js", "Socket.IO"],
-      source: "manual",
-    },
-  ],
+  projects: {
+    mode: "auto",
+    items: [
+      {
+        name: "OpenStreetMap 3D Exporter",
+        description:
+          "Fetches geographic data from OpenStreetMap and generates a 3D map with Three.js — exportable as a GLTF file.",
+        tech: ["React", "Node.js", "Three.js"],
+        source: "manual",
+      },
+      {
+        name: "KIU Drop",
+        description:
+          "Student-to-student rental and lending platform for campus items, with temporary chat via Socket.IO.",
+        tech: ["React", "Supabase", "Stripe", "Socket.IO"],
+        source: "manual",
+      },
+      {
+        name: "What? Where? When?",
+        description:
+          "Intellectual game based on the classic TV show, with real-time chat, room customization and multiplayer features.",
+        tech: ["React", "Node.js", "Cheerio", "Socket.IO"],
+        source: "manual",
+      },
+      {
+        name: "Multiplayer Card Game",
+        description:
+          "Real-time multiplayer “Bura” with rooms, turn-based game state sync and custom room management.",
+        tech: ["React", "Node.js", "Socket.IO"],
+        source: "manual",
+      },
+    ],
+  },
   cv: {
     fileName: "Nikoloz Tukhashvili - CV.pdf",
     name: "Nikoloz Tukhashvili",

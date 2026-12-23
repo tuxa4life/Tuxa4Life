@@ -27,8 +27,7 @@ const projectEntry = (project: Project): CvEntry => ({
 export const SYNC_SOURCE_LABELS: Record<CvSyncSource, string> = {
   experience: "Experience",
   skills: "Skills",
-  projects: "Projects (manual list)",
-  projectsGithub: "Projects (live GitHub)",
+  projects: "Projects (as shown on site)",
   achievements: "Achievements",
   education: "Education",
 };
@@ -36,7 +35,8 @@ export const SYNC_SOURCE_LABELS: Record<CvSyncSource, string> = {
 export function entriesFromSite(
   source: CvSyncSource,
   content: SiteContent,
-  githubProjects: Project[] = []
+  /** The projects visitors currently see, for the mode the admin has selected */
+  siteProjects: Project[] = []
 ): CvEntry[] {
   switch (source) {
     case "experience":
@@ -52,11 +52,8 @@ export function entriesFromSite(
         bullets: [],
       }));
     case "projects":
-      // The manually-curated fallback list (source "manual"), not live GitHub repos
-      return content.projects.filter((project) => project.source !== "github").map(projectEntry);
-    case "projectsGithub":
-      // The live repos fetched from the GitHub API (pinned, or top public repos)
-      return githubProjects.map(projectEntry);
+      // Follows the Projects mode: auto GitHub repos, the curated list, or the manual list
+      return siteProjects.map(projectEntry);
     case "achievements":
       return content.achievements.map((item) => ({
         title: item.place,

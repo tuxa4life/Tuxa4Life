@@ -57,6 +57,34 @@ export interface Project {
   homepage?: string;
   stars?: number;
   source: "github" | "manual";
+  /**
+   * "owner/name" of the GitHub repo this entry tracks (source "github" only).
+   * Any repo works, not just your own — e.g. one you contributed to. The other
+   * fields hold the last copy fetched from GitHub, used when it's unreachable.
+   */
+  repo?: string;
+  /** Hand-written values that win over the live GitHub data (source "github" only) */
+  overrides?: ProjectOverrides;
+}
+
+export interface ProjectOverrides {
+  name?: string;
+  description?: string;
+  tech?: string[];
+  homepage?: string;
+}
+
+/**
+ * Where the Projects section gets its list:
+ * - auto:    your pinned GitHub repos (top public repos without a token); `items` is the fallback
+ * - curated: exactly `items`, in order — GitHub entries refreshed live, with overrides applied
+ * - manual:  exactly `items` as saved — no GitHub requests at all
+ */
+export type ProjectsMode = "auto" | "curated" | "manual";
+
+export interface ProjectsConfig {
+  mode: ProjectsMode;
+  items: Project[];
 }
 
 export interface CvEntry {
@@ -77,7 +105,6 @@ export type CvSyncSource =
   | "experience"
   | "skills"
   | "projects"
-  | "projectsGithub"
   | "achievements"
   | "education";
 
@@ -119,8 +146,8 @@ export interface SiteContent {
   experience: ExperienceItem[];
   education: EducationItem[];
   achievements: Achievement[];
-  /** Manual projects, used as fallback when GitHub is unavailable */
-  projects: Project[];
+  /** Projects section: display mode + the curated/manual/fallback list */
+  projects: ProjectsConfig;
   /** Résumé content, compiled to PDF on demand */
   cv: CvData;
 }

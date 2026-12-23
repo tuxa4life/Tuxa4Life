@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Project, SiteContent } from "@/lib/types";
+import type { RepoOption } from "@/lib/github";
+import { displayedProjects, repoKey } from "@/lib/projects";
 import { defaultContent } from "@/content/defaults";
 import { logout, saveSection } from "@/lib/admin/actions";
 import type { SectionKey } from "@/lib/admin/validate";
@@ -13,9 +15,9 @@ import {
   EducationEditor,
   ExperienceEditor,
   ProfileEditor,
-  ProjectsEditor,
   SkillsEditor,
 } from "@/components/admin/editors";
+import ProjectsEditor from "@/components/admin/ProjectsEditor";
 import CvEditor from "@/components/admin/CvEditor";
 import StatusPanel from "@/components/admin/StatusPanel";
 import {
@@ -44,16 +46,23 @@ const SECTIONS: { key: SectionKey; title: string; hint: string; icon: React.Reac
   { key: "experience", title: "Experience", hint: "The path so far", icon: <BriefcaseIcon /> },
   { key: "education", title: "Education", hint: "Schools & courses", icon: <FileIcon /> },
   { key: "achievements", title: "Achievements", hint: "Places & events", icon: <StarIcon size={19} /> },
-  { key: "projects", title: "Projects", hint: "GitHub + fallback", icon: <LayersIcon /> },
+  { key: "projects", title: "Projects", hint: "Auto, curated or manual", icon: <LayersIcon /> },
   { key: "cv", title: "CV", hint: "The downloadable PDF", icon: <FileIcon /> },
 ];
 
 export default function AdminApp({
   initialContent,
-  githubPreview,
+  autoPreview,
+  liveRepos: initialLiveRepos,
+  ownRepos,
 }: {
   initialContent: SiteContent;
-  githubPreview: Project[];
+  /** What auto mode shows right now (pinned / top repos) */
+  autoPreview: Project[];
+  /** Live GitHub data for repos in the project list */
+  liveRepos: Record<string, Project>;
+  /** Your public repos, for the project picker */
+  ownRepos: RepoOption[];
 }) {
   const { dark, toggleDark } = useTheme();
   const router = useRouter();
@@ -61,6 +70,18 @@ export default function AdminApp({
   const [content, setContent] = useState<SiteContent>(initialContent);
   const [active, setActive] = useState<NavKey>("profile");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // Grows as repos are added in the editor, so their live data is on hand
+  const [liveRepos, setLiveRepos] = useState(initialLiveRepos);
+  const addLiveRepo = useCallback(
+    (project: Project) =>
+      setLiveRepos((prev) => ({ ...prev, [repoKey(project.repo!)]: project })),
+    []
+  );
+  // What visitors would see with the editor's current (maybe unsaved) settings
+  const siteProjects = useMemo(
+    () => displayedProjects(content.projects, autoPreview, liveRepos),
+    [content.projects, autoPreview, liveRepos]
+  );
 
   // Last-saved snapshots for dirty tracking, keyed by section
   const [snapshots, setSnapshots] = useState<Record<SectionKey, string>>(() => {
@@ -223,14 +244,17 @@ export default function AdminApp({
                 <ProjectsEditor
                   value={content.projects}
                   onChange={(next) => setSection("projects", next)}
-                  githubPreview={githubPreview}
+                  autoPreview={autoPreview}
+                  liveRepos={liveRepos}
+                  ownRepos={ownRepos}
+                  onLiveRepo={addLiveRepo}
                 />
               )}
               {active === "cv" && (
                 <CvEditor
                   value={content.cv}
                   siteContent={content}
-                  githubProjects={githubPreview}
+                  siteProjects={siteProjects}
                   onChange={(next) => setSection("cv", next)}
                 />
               )}

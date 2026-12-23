@@ -9,6 +9,9 @@ import {
   passwordMatches,
 } from "@/lib/admin/session";
 import { validateSection, type SectionKey } from "@/lib/admin/validate";
+import { getReposByName, parseRepo } from "@/lib/github";
+import { refreshSnapshots, repoKey, trackedRepos } from "@/lib/projects";
+import type { Project, ProjectsConfig } from "@/lib/types";
 
 export interface ActionResult {
   ok: boolean;
@@ -52,6 +55,14 @@ export async function saveSection(key: SectionKey, value: unknown): Promise<Acti
   const invalid = validateSection(key, value);
   if (invalid) return { ok: false, error: invalid };
 
+  // Every save refreshes the saved copy of each GitHub entry, so the fallback
+  // shown when GitHub is unreachable is as recent as the last save
+  if (key === "projects") {
+    const config = value as ProjectsConfig;
+    const live = await getReposByName(trackedRepos(config.items));
+    value = { ...config, items: refreshSnapshots(config.items, live) };
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
@@ -70,6 +81,34 @@ export async function saveSection(key: SectionKey, value: unknown): Promise<Acti
   // Regenerate the homepage immediately instead of waiting out the ISR hour
   revalidatePath("/");
   return { ok: true };
+}
+
+export interface RepoLookupResult {
+  ok: boolean;
+  project?: Project;
+  error?: string;
+}
+
+/**
+ * Looks up any public GitHub repo — yours or one you contributed to — from a
+ * URL or "owner/name", for adding to the curated project list.
+ */
+export async function lookupGithubRepo(input: string): Promise<RepoLookupResult> {
+  if (!(await isAuthed())) {
+    return { ok: false, error: "Session expired — reload the page and log in again." };
+  }
+  const repo = typeof input === "string" ? parseRepo(input) : null;
+  if (!repo) {
+    return { ok: false, error: "Paste a GitHub repo URL or owner/name, e.g. vercel/next.js." };
+  }
+  const found = (await getReposByName([repo]))[repoKey(repo)];
+  if (!found) {
+    return {
+      ok: false,
+      error: `Couldn't find ${repo} on GitHub — check the spelling, or it may be private.`,
+    };
+  }
+  return { ok: true, project: found };
 }
 
 export interface UploadResult {

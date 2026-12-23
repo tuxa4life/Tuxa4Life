@@ -122,20 +122,20 @@ function EntryEditor({
 export default function CvEditor({
   value,
   siteContent,
-  githubProjects,
+  siteProjects,
   onChange,
 }: {
   value: CvData;
   /** Live in-editor site content — the source the per-section sync pulls from */
   siteContent: SiteContent;
-  /** Live repos from the GitHub API, for the "Projects (live GitHub)" source */
-  githubProjects: Project[];
+  /** The projects the site shows for the current mode, for the "Projects" source */
+  siteProjects: Project[];
   onChange: (next: CvData) => void;
 }) {
   const set = (patch: Partial<CvData>) => onChange({ ...value, ...patch });
 
   const buildEntries = (source: CvSyncSource) =>
-    entriesFromSite(source, siteContent, githubProjects);
+    entriesFromSite(source, siteContent, siteProjects);
 
   const syncSection = (
     section: CvSection,
@@ -145,9 +145,7 @@ export default function CvEditor({
     const next = buildEntries(section.syncSource);
     if (next.length === 0) {
       window.alert(
-        section.syncSource === "projectsGithub"
-          ? "No GitHub projects are available to sync — check the GitHub token on the Status page."
-          : "The site has no items for this source yet, so there's nothing to sync."
+        "The site has no items for this source yet, so there's nothing to sync."
       );
       return;
     }
@@ -283,7 +281,7 @@ export default function CvEditor({
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-muted">
                     {buildEntries(section.syncSource).length}{" "}
-                    {section.syncSource === "projectsGithub" ? "repos" : "items"} available
+                    items available
                   </span>
                   <SyncButton
                     label="Sync entries from site"

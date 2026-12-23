@@ -6,7 +6,6 @@ import type {
   EducationItem,
   ExperienceItem,
   Profile,
-  Project,
   SkillGroup,
   Stat,
 } from "@/lib/types";
@@ -18,7 +17,6 @@ import {
   MarkupTextArea,
   TextInput,
 } from "@/components/admin/fields";
-import { StarIcon } from "@/components/icons";
 
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -319,84 +317,5 @@ export function AchievementsEditor({
         </div>
       )}
     />
-  );
-}
-
-export function ProjectsEditor({
-  value,
-  onChange,
-  githubPreview,
-}: {
-  value: Project[];
-  onChange: (next: Project[]) => void;
-  githubPreview: Project[];
-}) {
-  return (
-    <div>
-      {githubPreview.length > 0 && (
-        <div className="mb-7">
-          <div className="mb-1 text-xs font-medium text-muted">
-            Live from GitHub — what visitors currently see
-          </div>
-          <p className="mb-3 text-[13px] leading-relaxed text-muted">
-            The site pulls these automatically (pinned repos, refreshed hourly). The list below
-            them is only the fallback shown if GitHub is unreachable.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {githubPreview.map((project) => (
-              <span
-                key={project.name}
-                className="flex items-center gap-2 rounded-full border border-brd2 bg-chip px-3.5 py-1.5 text-[13px]"
-              >
-                {project.name}
-                {typeof project.stars === "number" && project.stars > 0 && (
-                  <span className="flex items-center gap-1 text-muted">
-                    <StarIcon /> {project.stars}
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <ListEditor<Project>
-        items={value}
-        onChange={onChange}
-        blank={() => ({ name: "", description: "", tech: [], source: "manual" })}
-        addLabel="Add fallback project"
-        render={(project, update) => (
-          <div className="flex flex-col gap-4">
-            <Field label="Name">
-              <TextInput value={project.name} onChange={(next) => update({ name: next })} />
-            </Field>
-            <Field label="Description">
-              <MarkupTextArea value={project.description} rows={2} onChange={(next) => update({ description: next })} />
-            </Field>
-            <Field label="Tech">
-              <ChipsEditor
-                items={project.tech}
-                onChange={(next) => update({ tech: next })}
-                placeholder="Add tech…"
-              />
-            </Field>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Repo URL (optional)">
-                <TextInput
-                  value={project.url ?? ""}
-                  onChange={(next) => update({ url: next || undefined })}
-                />
-              </Field>
-              <Field label="Homepage (optional)">
-                <TextInput
-                  value={project.homepage ?? ""}
-                  onChange={(next) => update({ homepage: next || undefined })}
-                />
-              </Field>
-            </div>
-          </div>
-        )}
-      />
-    </div>
   );
 }

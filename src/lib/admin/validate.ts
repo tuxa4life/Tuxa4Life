@@ -85,18 +85,32 @@ export function validateSection(key: SectionKey, value: unknown): string | null 
       );
     case "achievements":
       return checkRows(value, "achievements", (row) => isStr(row.place) && isStr(row.event));
-    case "projects":
+    case "projects": {
+      if (!isObj(value)) return "projects must be an object.";
+      if (!["auto", "curated", "manual"].includes(value.mode as string))
+        return "projects.mode must be auto, curated or manual.";
+      const optStr = (v: unknown) => v === undefined || isStr(v);
       return checkRows(
-        value,
+        value.items,
         "projects",
         (row) =>
           isStr(row.name) &&
           isStr(row.description) &&
           isStrArr(row.tech) &&
-          (row.url === undefined || isStr(row.url)) &&
-          (row.homepage === undefined || isStr(row.homepage)) &&
-          (row.source === "manual" || row.source === "github")
+          optStr(row.url) &&
+          optStr(row.homepage) &&
+          (row.stars === undefined || typeof row.stars === "number") &&
+          (row.source === "manual" || row.source === "github") &&
+          // A GitHub entry must say which repo it tracks
+          (row.source === "manual" ? row.repo === undefined : isStr(row.repo) && /^[^/\s]+\/[^/\s]+$/.test(row.repo)) &&
+          (row.overrides === undefined ||
+            (isObj(row.overrides) &&
+              optStr(row.overrides.name) &&
+              optStr(row.overrides.description) &&
+              optStr(row.overrides.homepage) &&
+              (row.overrides.tech === undefined || isStrArr(row.overrides.tech))))
       );
+    }
     case "cv": {
       if (!isObj(value)) return "cv must be an object.";
       for (const field of ["fileName", "name", "location"]) {
@@ -118,7 +132,6 @@ export function validateSection(key: SectionKey, value: unknown): string | null 
             "experience",
             "skills",
             "projects",
-            "projectsGithub",
             "achievements",
             "education",
           ].includes(section.syncSource as string)

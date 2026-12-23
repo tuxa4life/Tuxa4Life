@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defaultContent } from "@/content/defaults";
-import type { SiteContent } from "@/lib/types";
+import { normalizeProjects } from "@/lib/projects";
+import type { CvData, SiteContent } from "@/lib/types";
 
 /**
  * Content is stored in Supabase as a key/value table (`site_content`),
@@ -19,8 +20,25 @@ export async function getSiteContent(): Promise<SiteContent> {
     if (error || !data) return defaultContent;
 
     const overrides = Object.fromEntries(data.map((row) => [row.key, row.value]));
-    return { ...defaultContent, ...overrides };
+    return upgrade({ ...defaultContent, ...overrides });
   } catch {
     return defaultContent;
   }
+}
+
+/**
+ * Brings rows saved by older versions of the admin up to the current shapes:
+ * `projects` used to be a bare list, and CV sections could sync from a
+ * separate "projectsGithub" source that is now part of "projects".
+ */
+function upgrade(content: SiteContent): SiteContent {
+  const cv: CvData = {
+    ...content.cv,
+    sections: content.cv.sections.map((section) =>
+      (section.syncSource as string) === "projectsGithub"
+        ? { ...section, syncSource: "projects" }
+        : section
+    ),
+  };
+  return { ...content, projects: normalizeProjects(content.projects), cv };
 }
