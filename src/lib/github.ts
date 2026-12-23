@@ -117,7 +117,7 @@ async function graphql<T>(token: string, query: string, variables: object = {}):
 }
 
 async function fetchPinned(username: string, token: string): Promise<Project[] | null> {
-  const data = await graphql<{ user: { pinnedItems: { nodes: GraphqlRepo[] } } | null }>(
+  const data = await graphql<{ user: { pinnedItems: { nodes: (GraphqlRepo | null)[] } } | null }>(
     token,
     `query($login: String!) {
       user(login: $login) {
@@ -129,7 +129,9 @@ async function fetchPinned(username: string, token: string): Promise<Project[] |
     { login: username }
   );
   if (!data?.user) return null;
-  return data.user.pinnedItems.nodes.map(fromGraphql);
+  // GitHub returns null for pins the token isn't allowed to read (e.g. repos
+  // in an org that restricts token access) — skip those, keep the rest
+  return data.user.pinnedItems.nodes.filter((repo) => repo !== null).map(fromGraphql);
 }
 
 async function fetchOwnRestRepos(username: string): Promise<RestRepo[] | null> {
